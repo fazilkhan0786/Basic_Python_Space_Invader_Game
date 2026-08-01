@@ -3,13 +3,11 @@ import random
 
 pygame.init()
 
-# Screen
 SCREEN_WIDTH = 480
 SCREEN_HEIGHT = 640
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Space Invaders")
 
-# Colors
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 PLAYER_COLOR = (50, 150, 250)
@@ -17,7 +15,6 @@ ALIEN_COLOR = (200, 50, 50)
 BULLET_COLOR = (255, 255, 0)
 ALIEN_BULLET_COLOR = (255, 0, 0)
 
-# Settings
 FPS = 60
 PLAYER_WIDTH = 40
 PLAYER_HEIGHT = 20
@@ -30,7 +27,6 @@ ALIEN_INIT_SPEED_X = 3
 ALIEN_DROP_Y = 20
 ALIEN_SHOT_COOLDOWN = 1500
 
-# Upgrade multipliers
 PLAYER_SPEED_INC = 1.1
 PLAYER_SHOT_COOLDOWN_DEC = 0.9
 ALIEN_SPEED_INC = 1.1
@@ -168,7 +164,6 @@ def run_game(difficulty):
         current_time = pygame.time.get_ticks()
         screen.fill(BLACK)
 
-        # Events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -189,7 +184,6 @@ def run_game(difficulty):
                 player.rect.centerx = mouse_x
                 player.shoot(current_time, bullets)
 
-        # Player movement keyboard
         keys = pygame.key.get_pressed()
         dx = 0
         if keys[pygame.K_LEFT]:
@@ -198,7 +192,6 @@ def run_game(difficulty):
             dx = player.speed
         player.move(dx)
 
-        # Alien movement
         edge_hit = False
         for alien in aliens:
             if alien.alive:
@@ -210,7 +203,6 @@ def run_game(difficulty):
             for alien in aliens:
                 alien.rect.y += ALIEN_DROP_Y  # drop only one row
 
-        # Alien shooting (all alive can fire)
         if current_time - last_alien_shot_time >= alien_shot_interval:
             shooters = [alien for alien in aliens if alien.alive]
             num_shots = max(1, int(len(shooters) * 0.3))  # increase with wave
@@ -218,13 +210,11 @@ def run_game(difficulty):
                 alien_bullets.append(Bullet(shooter.rect.centerx, shooter.rect.bottom, 5))
             last_alien_shot_time = current_time
 
-        # Update bullets
         for bullet in bullets + alien_bullets:
             bullet.update()
         bullets = [b for b in bullets if b.alive]
         alien_bullets = [b for b in alien_bullets if b.alive]
 
-        # Collisions
         for bullet in bullets:
             for alien in aliens:
                 if alien.alive and bullet.alive and alien.rect.colliderect(bullet.rect):
@@ -240,7 +230,6 @@ def run_game(difficulty):
 
         aliens = [alien for alien in aliens if alien.alive]
 
-        # Draw
         player.draw(screen)
         for alien in aliens:
             alien.draw(screen)
@@ -253,7 +242,6 @@ def run_game(difficulty):
 
         pygame.display.flip()
 
-        # Next wave
         if not aliens:
             wave += 1
             player.speed *= PLAYER_SPEED_INC
